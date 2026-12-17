@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>베이스 기타 운지법 & 텅깅 리듬 마스터</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top center, #1e293b 0%, #0f172a 60%, #090d16 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 우드 톤 지판 텍스처 */
+        .fretboard-wood {
+            background: linear-gradient(180deg, #3a2315 0%, #4d2e1b 25%, #3d2415 50%, #4a2b19 75%, #2f1b10 100%);
+            box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.7), inset 0 -8px 20px rgba(0, 0, 0, 0.7), 0 15px 35px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* 금속 프렛 와이어 */
+        .fret-wire {
+            background: linear-gradient(90deg, #64748b 0%, #e2e8f0 40%, #94a3b8 65%, #475569 100%);
+            box-shadow: 2px 0 4px rgba(0,0,0,0.6);
+        }
+
+        /* 상아 너트 (0프렛 경계) */
+        .fret-nut {
+            background: linear-gradient(90deg, #d6d3d1 0%, #fafaf9 50%, #a8a29e 100%);
+            box-shadow: 3px 0 8px rgba(0,0,0,0.7);
+        }
+
+        /* 베이스 줄 메탈 텍스처 */
+        .bass-string {
+            background: repeating-linear-gradient(
+                90deg,
+                #cbd5e1 0px,
+                #94a3b8 2px,
+                #e2e8f0 4px,
+                #64748b 6px
+            );
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.85);
+            pointer-events: none;
+            transition: transform 0.05s;
+        }
+
+        /* 줄 진동 애니메이션 */
+        @keyframes stringVibrate {
+            0% { transform: translateY(-50%) scaleY(1); }
+            15% { transform: translateY(calc(-50% - 3.5px)) scaleY(1.25); }
+            30% { transform: translateY(calc(-50% + 3.5px)) scaleY(1.15); }
+            45% { transform: translateY(calc(-50% - 2.5px)) scaleY(1.1); }
+            60% { transform: translateY(calc(-50% + 2.5px)) scaleY(1.05); }
+            75% { transform: translateY(calc(-50% - 1px)) scaleY(1); }
+            100% { transform: translateY(-50%) scaleY(1); }
+        }
+
+        .vibrating {
+            animation: stringVibrate 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.9));
+        }
+
+        /* 목표 프렛 펄스 하이라이트 */
+        @keyframes targetPulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9), 0 0 18px rgba(245, 158, 11, 0.7); transform: scale(1); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0), 0 0 28px rgba(245, 158, 11, 1); transform: scale(1.12); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0), 0 0 18px rgba(245, 158, 11, 0.7); transform: scale(1); }
+        }
+
+        .target-note {
+            animation: targetPulse 1.15s infinite ease-in-out;
+            z-index: 30 !important;
+        }
+
+        /* 텅깅 패드 목표 펄스 */
+        @keyframes padPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { transform: scale(1.04); box-shadow: 0 0 20px 2px rgba(245, 158, 11, 0.85); }
+        }
+
+        .target-pad {
+            animation: padPulse 1s infinite ease-in-out;
+            border-color: #fbbf24 !important;
+        }
+
+        /* 텅깅 패드 눌림 효과 */
+        .pad-pressed {
+            transform: scale(0.93) !important;
+            filter: brightness(1.35);
+            box-shadow: 0 0 25px currentColor !important;
+        }
+
+        /* 오답 흔들림 애니메이션 */
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake-wrong {
+            animation: shakeWrong 0.32s ease-in-out;
+        }
+
+        /* 정답 플래시 */
+        @keyframes hitBurst {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2.3); opacity: 0; }
+        }
+
+        .hit-ring {
+            position: absolute;
+            border-radius: 9999px;
+            border: 3px solid #10b981;
+            pointer-events: none;
+            animation: hitBurst 0.45s ease-out forwards;
+            z-index: 40;
+        }
+
+        /* 판정 텍스트 팝업 */
+        @keyframes judgePop {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+            25% { opacity: 1; transform: translate(-50%, -10px) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -36px) scale(1); }
+        }
+
+        .judge-popup {
+            animation: judgePop 0.65s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* 메트로놈 비트 램프 */
+        .metro-dot {
+            transition: all 0.08s ease;
+        }
+        .metro-dot.active-accent {
+            background-color: #f59e0b;
+            box-shadow: 0 0 12px #f59e0b;
+            transform: scale(1.3);
+        }
+        .metro-dot.active-beat {
+            background-color: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8;
+            transform: scale(1.15);
+        }
+
+        /* 커스텀 스크롤바 */
+        .fret-scroll::-webkit-scrollbar { height: 8px; }
+        .fret-scroll::-webkit-scrollbar-track { background: #0f172a; border-radius: 8px; }
+        .fret-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        .fret-scroll::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6 flex flex-col items-center">
+
+    <div class="w-full max-w-6xl space-y-4">
+
+        <!-- 1. 헤더 & 오디오 컨트롤 바 -->
+        <header class="bg-slate-800/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-black text-2xl shrink-0">
+                    🎸
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
+                        베이스 기타 운지법 & 텅깅 마스터
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">KEYBOARD EDITION</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400">왼손(Q/W/E/R + 1~8)으로 잡고, 오른손(J/K/L/;/Space)으로 텅깅하세요!</p>
+                </div>
+            </div>
+
+            <!-- 메트로놈 & 볼륨 컨트롤 -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-900/70 p-2.5 rounded-xl border border-slate-700/60">
+                <button id="metroToggleBtn" onclick="toggleMetronome()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition">
+                    <span>⏱️</span>
+                    <span id="metroStatusText">메트로놈 OFF</span>
+                </button>
+
+                <div class="flex items-center gap-1.5 px-1" id="metroDots">
+                    <span class="metro-dot w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                    <span class="metro-dot w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                    <span class="metro-dot w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                    <span class="metro-dot w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                </div>
+
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-700">
+                    <span class="text-[11px] text-slate-400 font-semibold">BPM</span>
+                    <input type="range" id="bpmSlider" min="50" max="150" value="80" class="w-20 sm:w-24 accent-amber-500 cursor-pointer" oninput="updateBPM(this.value)">
+                    <span id="bpmValue" class="text-xs font-bold text-amber-400 w-7 text-right">80</span>
+                </div>
+
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-700">
+                    <span class="text-xs">🔊</span>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="85" class="w-16 sm:w-20 accent-sky-400 cursor-pointer" oninput="updateVolume(this.value)">
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. 레벨 & 모드 선택 탭 -->
+        <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button onclick="selectMode('free')" id="mode-free" class="mode-btn p-3 rounded-xl border transition text-left bg-slate-800/80 border-sky-500/70 ring-2 ring-sky-500/30">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400">FREE</span>
+                    <span class="text-base">🎵</span>
+                </div>
+                <div class="font-bold text-sm text-white mt-1.5">자유 연주 모드</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">키보드 운지 + 텅깅 자유 연주</div>
+            </button>
+
+            <button onclick="selectMode('lv1')" id="mode-lv1" class="mode-btn p-3 rounded-xl border transition text-left bg-slate-800/60 border-slate-700 hover:border-emerald-500/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">LEVEL 1</span>
+                    <span class="text-base">🌱</span>
+                </div>
+                <div class="font-bold text-sm text-white mt-1.5">크로매틱 & J/K 핑거링</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">1-2-3-4 운지 + 얼터네이트</div>
+            </button>
+
+            <button onclick="selectMode('lv2')" id="mode-lv2" class="mode-btn p-3 rounded-xl border transition text-left bg-slate-800/60 border-slate-700 hover:border-amber-500/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">LEVEL 2</span>
+                    <span class="text-base">🔥</span>
+                </div>
+                <div class="font-bold text-sm text-white mt-1.5">C 메이저 스케일 텅깅</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">도레미파솔라시도 + 뮤트 리듬</div>
+            </button>
+
+            <button onclick="selectMode('lv3')" id="mode-lv3" class="mode-btn p-3 rounded-xl border transition text-left bg-slate-800/60 border-slate-700 hover:border-rose-500/50">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400">LEVEL 3</span>
+                    <span class="text-base">⚡</span>
+                </div>
+                <div class="font-bold text-sm text-white mt-1.5">펜타토닉 슬랩/팝 챌린지</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">L(슬랩) / ;(팝) / Space(뮤트)</div>
+            </button>
+        </nav>
+
+        <!-- 3. 게임 HUD & 안내 패널 -->
+        <section class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 shadow-xl relative overflow-hidden">
+            <!-- 판정 팝업 컨테이너 -->
+            <div id="judgePopupContainer" class="pointer-events-none absolute inset-x-0 top-1/2 z-40"></div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span id="hudLevelBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30">자유 연주</span>
+                        <span id="hudTipText" class="text-xs text-slate-300 font-medium">지판을 클릭하거나 Q/W/E/R + 1~8 키로 음을 잡고, J/K/L/;/Space로 텅깅하세요!</span>
+                    </div>
+
+                    <!-- 게임 목표 바 -->
+                    <div id="gameTargetBar" class="hidden flex flex-wrap items-center gap-2.5 mt-2">
+                        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-amber-500/40">
+                            <span class="text-[11px] text-slate-400 font-semibold">왼손 목표</span>
+                            <span id="targetNoteText" class="text-base font-black text-amber-400">3번줄 3프렛 (C)</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700">
+                            <span class="text-[11px] text-slate-400 font-semibold">손가락</span>
+                            <span id="targetFingerBadge" class="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-slate-950">② 중지</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-sky-500/40">
+                            <span class="text-[11px] text-slate-400 font-semibold">오른손 텅깅</span>
+                            <span id="targetTechBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-500 text-slate-950">J · 검지</span>
+                        </div>
+                    </div>
+
+                    <!-- 자유 연주 상태 바 -->
+                    <div id="freePlayBar" class="flex flex-wrap items-center gap-3 mt-2">
+                        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700">
+                            <span class="text-xs text-slate-400">왼손 고정 위치:</span>
+                            <span id="selectedPosText" class="text-sm font-black text-amber-400">4번줄 0프렛 (E)</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700">
+                            <span class="text-xs text-slate-400">최근 텅깅:</span>
+                            <span id="lastTechText" class="text-sm font-black text-sky-400">-</span>
+                        </div>
+                        <button onclick="toggleNoteLabels()" id="toggleLabelsBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition">
+                            음이름: ON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 스코어 보드 & 액션 -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div id="scoreBoard" class="hidden flex items-center gap-3 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-700/80">
+                        <div class="text-center">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Score</div>
+                            <div id="scoreVal" class="text-base font-black text-amber-400">0</div>
+                        </div>
+                        <div class="w-px h-7 bg-slate-700"></div>
+                        <div class="text-center">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Combo</div>
+                            <div id="comboVal" class="text-base font-black text-emerald-400">0</div>
+                        </div>
+                        <div class="w-px h-7 bg-slate-700"></div>
+                        <div class="text-center">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Acc</div>
+                            <div id="accVal" class="text-base font-black text-sky-400">100%</div>
+                        </div>
+                    </div>
+
+                    <div id="gameActionBtns" class="hidden flex items-center gap-2">
+                        <button onclick="playDemo()" id="demoBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20 transition flex items-center gap-1.5">
+                            <span>▶</span> 시범 듣기
+                        </button>
+                        <button onclick="restartCurrentLevel()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-600 transition">
+                            ↺ 다시하기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 진행 도트 -->
+            <div id="progressBarWrap" class="hidden mt-4 pt-3 border-t border-slate-700/60">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                    <span class="font-semibold">연습 진행도 (왼손 위치 + 오른손 텅깅 자판)</span>
+                    <span id="progressCount" class="font-bold text-slate-200">0 / 0</span>
+                </div>
+                <div id="progressDots" class="flex flex-wrap gap-1.5"></div>
+            </div>
+        </section>
+
+        <!-- 4. 인터랙티브 4현 베이스 지판 -->
+        <section class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 sm:p-5 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                <div class="text-xs text-slate-400 font-semibold flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>왼손 줄 선택: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-200 text-[10px]">Q</kbd> E현 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-200 text-[10px]">W</kbd> A현 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-200 text-[10px]">E</kbd> D현 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-200 text-[10px]">R</kbd> G현 | 프렛: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-200 text-[10px]">0</kbd>~<kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-200 text-[10px]">8</kbd> 또는 방향키</span>
+                </div>
+            </div>
+
+            <div class="fret-scroll overflow-x-auto pb-2">
+                <div id="fretboardWrapper" class="min-w-[820px] select-none">
+                    <div id="fretNumbersRow" class="grid mb-1.5 text-center text-[11px] font-bold text-slate-400" style="grid-template-columns: 82px 64px repeat(9, 1fr);"></div>
+                    <div id="fretboard" class="fretboard-wood rounded-xl overflow-hidden border-2 border-slate-700/80 relative">
+                        <div id="inlayLayer" class="absolute inset-0 pointer-events-none grid" style="grid-template-columns: 82px 64px repeat(9, 1fr);"></div>
+                        <div id="stringsLayer" class="relative z-10"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 오른손 텅깅 (Plucking / Slap / Pop / Mute) 키보드 패드 -->
+        <section class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-black text-white flex items-center gap-2">
+                    <span>🤚</span> 오른손 텅깅 컨트롤 패드 (키보드로 직접 연주하거나 클릭하세요)
+                </h2>
+                <span class="text-[11px] text-amber-400 font-semibold hidden sm:inline">현재 왼손으로 잡은 위치의 줄에서 주법별 소리가 납니다!</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <!-- J: 검지 핑거링 -->
+                <button id="pad-J" onclick="triggerRightHand('J')" class="pluck-pad relative overflow-hidden p-3.5 rounded-2xl bg-slate-900/90 border-2 border-sky-500/50 hover:border-sky-400 text-left transition-all duration-75 shadow-lg text-sky-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <kbd class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-black text-sm shadow">J</kbd>
+                        <span class="text-xl">☝️</span>
+                    </div>
+                    <div class="font-black text-white text-sm">검지 핑거링</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">부드럽고 따뜻한 톤</div>
+                </button>
+
+                <!-- K: 중지 핑거링 -->
+                <button id="pad-K" onclick="triggerRightHand('K')" class="pluck-pad relative overflow-hidden p-3.5 rounded-2xl bg-slate-900/90 border-2 border-emerald-500/50 hover:border-emerald-400 text-left transition-all duration-75 shadow-lg text-emerald-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <kbd class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-sm shadow">K</kbd>
+                        <span class="text-xl">✌️</span>
+                    </div>
+                    <div class="font-black text-white text-sm">중지 핑거링</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">펀치감 있는 중지 톤</div>
+                </button>
+
+                <!-- L: 슬랩 썸 -->
+                <button id="pad-L" onclick="triggerRightHand('L')" class="pluck-pad relative overflow-hidden p-3.5 rounded-2xl bg-slate-900/90 border-2 border-amber-500/50 hover:border-amber-400 text-left transition-all duration-75 shadow-lg text-amber-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <kbd class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-sm shadow">L</kbd>
+                        <span class="text-xl">👍</span>
+                    </div>
+                    <div class="font-black text-white text-sm">슬랩 썸 (Thump)</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">묵직하고 강한 어택음</div>
+                </button>
+
+                <!-- ;: 팝 -->
+                <button id="pad-;" onclick="triggerRightHand(';')" class="pluck-pad relative overflow-hidden p-3.5 rounded-2xl bg-slate-900/90 border-2 border-rose-500/50 hover:border-rose-400 text-left transition-all duration-75 shadow-lg text-rose-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <kbd class="px-2.5 py-1 rounded-lg bg-rose-500 text-slate-950 font-black text-sm shadow">;</kbd>
+                        <span class="text-xl">💥</span>
+                    </div>
+                    <div class="font-black text-white text-sm">팝 (Pop)</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">찰지고 날카로운 고역</div>
+                </button>
+
+                <!-- Space: 뮤트 / 고스트 노트 -->
+                <button id="pad-Space" onclick="triggerRightHand('Space')" class="pluck-pad col-span-2 sm:col-span-1 relative overflow-hidden p-3.5 rounded-2xl bg-slate-900/90 border-2 border-purple-500/50 hover:border-purple-400 text-left transition-all duration-75 shadow-lg text-purple-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <kbd class="px-2.5 py-1 rounded-lg bg-purple-500 text-slate-950 font-black text-xs shadow">Space</kbd>
+                        <span class="text-xl">🥁</span>
+                    </div>
+                    <div class="font-black text-white text-sm">뮤트 / 고스트</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">퍼커시브 리듬 컷</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. 손가락 번호 안내 -->
+        <footer class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-300 mr-1">🖐️ 왼손 번호:</span>
+                    <span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-bold">① 검지</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">② 중지</span>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">③ 약지</span>
+                    <span class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold">④ 소지</span>
+                </div>
+                <div class="text-xs text-slate-400">
+                    💡 게임 모드에서는 <strong class="text-amber-300">목표 프렛에 왼손을 두고</strong> 지정된 <strong class="text-sky-300">텅깅 키(J/K/L/;/Space)</strong>를 누르면 판정됩니다!
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 7. 레벨 클리어 결과 모달창 -->
+    <div id="clearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-800 border-2 border-amber-500/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div class="text-5xl mb-2">🎉</div>
+            <h2 id="modalTitle" class="text-2xl font-black text-white">레벨 클리어!</h2>
+            <p class="text-sm text-slate-400 mt-1">완벽한 왼손 운지와 오른손 텅깅이었습니다!</p>
+            <div id="modalStars" class="flex items-center justify-center gap-2 text-4xl my-4">⭐ ⭐ ⭐</div>
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-900/80 p-3.5 rounded-2xl border border-slate-700 mb-5">
+                <div>
+                    <div class="text-[11px] text-slate-400 font-semibold">최종 점수</div>
+                    <div id="modalScore" class="text-lg font-black text-amber-400">0</div>
+                </div>
+                <div class="border-x border-slate-700">
+                    <div class="text-[11px] text-slate-400 font-semibold">정확도</div>
+                    <div id="modalAcc" class="text-lg font-black text-sky-400">100%</div>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-400 font-semibold">최대 콤보</div>
+                    <div id="modalMaxCombo" class="text-lg font-black text-emerald-400">0</div>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="closeModalAndRestart()" class="flex-1 py-3 rounded-xl font-bold text-sm bg-slate-700 hover:bg-slate-600 text-white border border-slate-600 transition">↺ 다시 연습하기</button>
+                <button id="nextLevelBtn" onclick="goNextLevel()" class="flex-1 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-lg shadow-amber-500/25 transition">다음 레벨 도전 →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+         * 1. Web Audio API 베이스 주법별 사운드 합성 엔진
+         *    (J: 검지, K: 중지, L: 슬랩, ;: 팝, Space: 뮤트/고스트)
+         * ========================================================= */
+        let audioCtx = null;
+        let masterGain = null;
+        let currentVolume = 0.85;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = currentVolume;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function updateVolume(val) {
+            currentVolume = val / 100;
+            if (masterGain && audioCtx) {
+                masterGain.gain.setTargetAtTime(currentVolume, audioCtx.currentTime, 0.02);
+            }
+        }
+
+        /**
+         * 주법(technique)에 따라 음색을 다르게 합성하여 재생
+         * @param {number} freq - 음정 주파수
+         * @param {string} tech - 'J' | 'K' | 'L' | ';' | 'Space'
+         * @param {number} duration - 지속 시간
+         */
+        function playBassTechnique(freq, tech = 'J', duration = 0.9) {
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            // Space: 퍼커시브 뮤트 / 고스트 노트 (짧은 노이즈 + 저역 퍽 소리)
+            if (tech === 'Space') {
+                const bufferSize = audioCtx.sampleRate * 0.08;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.015));
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(650, now);
+                filter.Q.setValueAtTime(1.8, now);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.75, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(masterGain);
+                noise.start(now);
+
+                // 낮은 퍽 어택 보강
+                const thump = audioCtx.createOscillator();
+                const tGain = audioCtx.createGain();
+                thump.type = 'triangle';
+                thump.frequency.setValueAtTime(140, now);
+                thump.frequency.exponentialRampToValueAtTime(55, now + 0.06);
+                tGain.gain.setValueAtTime(0.45, now);
+                tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+                thump.connect(tGain);
+                tGain.connect(masterGain);
+                thump.start(now);
+                thump.stop(now + 0.07);
+                return;
+            }
+
+            // 메인 오실레이터 세팅
+            const oscSaw = audioCtx.createOscillator();
+            oscSaw.type = 'sawtooth';
+            oscSaw.frequency.setValueAtTime(freq, now);
+
+            const oscTri = audioCtx.createOscillator();
+            oscTri.type = 'triangle';
+            oscTri.frequency.setValueAtTime(freq, now);
+
+            const sawGain = audioCtx.createGain();
+            const triGain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            const ampGain = audioCtx.createGain();
+
+            if (tech === 'J') {
+                // 검지 핑거링: 부드럽고 따뜻한 톤
+                sawGain.gain.value = 0.35;
+                triGain.gain.value = 0.72;
+                filter.Q.setValueAtTime(2.0, now);
+                filter.frequency.setValueAtTime(freq * 5.5, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.22);
+                ampGain.gain.setValueAtTime(0.001, now);
+                ampGain.gain.linearRampToValueAtTime(0.85, now + 0.015);
+                ampGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            } else if (tech === 'K') {
+                // 중지 핑거링: 조금 더 펀치감 있는 중음 강조 톤
+                sawGain.gain.value = 0.55;
+                triGain.gain.value = 0.6;
+                filter.Q.setValueAtTime(3.2, now);
+                filter.frequency.setValueAtTime(freq * 8.5, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 1.6, now + 0.17);
+                ampGain.gain.setValueAtTime(0.001, now);
+                ampGain.gain.linearRampToValueAtTime(0.95, now + 0.01);
+                ampGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            } else if (tech === 'L') {
+                // 슬랩 썸: 묵직한 저음 + 강한 철사 타격감
+                sawGain.gain.value = 0.75;
+                triGain.gain.value = 0.9;
+                filter.Q.setValueAtTime(4.5, now);
+                filter.frequency.setValueAtTime(freq * 18, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 1.8, now + 0.11);
+                ampGain.gain.setValueAtTime(0.001, now);
+                ampGain.gain.linearRampToValueAtTime(1.15, now + 0.004);
+                ampGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.75);
+                // 피치 드롭 (엄지 타격 순간의 텐션감)
+                oscTri.frequency.setValueAtTime(freq * 1.35, now);
+                oscTri.frequency.exponentialRampToValueAtTime(freq, now + 0.035);
+            } else if (tech === ';') {
+                // 팝: 찰지고 날카로운 고역대 스냅 사운드
+                sawGain.gain.value = 0.95;
+                triGain.gain.value = 0.35;
+                filter.Q.setValueAtTime(6.0, now);
+                filter.frequency.setValueAtTime(freq * 28, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 3.0, now + 0.12);
+                ampGain.gain.setValueAtTime(0.001, now);
+                ampGain.gain.linearRampToValueAtTime(1.1, now + 0.003);
+                ampGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.55);
+                // 날카로운 클릭 노이즈 추가
+                oscSaw.frequency.setValueAtTime(freq * 1.08, now);
+                oscSaw.frequency.exponentialRampToValueAtTime(freq, now + 0.025);
+            }
+
+            oscSaw.connect(sawGain);
+            oscTri.connect(triGain);
+            sawGain.connect(filter);
+            triGain.connect(filter);
+            filter.connect(ampGain);
+            ampGain.connect(masterGain);
+
+            oscSaw.start(now);
+            oscTri.start(now);
+            oscSaw.stop(now + duration + 0.05);
+            oscTri.stop(now + duration + 0.05);
+        }
+
+        function playErrorSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(105, now);
+            osc.frequency.linearRampToValueAtTime(70, now + 0.14);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        }
+
+        function playClearFanfare() {
+            initAudio();
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((f, idx) => setTimeout(() => playBassTechnique(f / 2, 'L', 0.45), idx * 120));
+        }
+
+        /* =========================================================
+         * 2. 메트로놈 엔진
+         * ========================================================= */
+        let metroInterval = null;
+        let metroRunning = false;
+        let bpm = 80;
+        let metroBeat = 0;
+
+        function playClick(isAccent) {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isAccent ? 1050 : 720, now);
+            gain.gain.setValueAtTime(isAccent ? 0.32 : 0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.05);
+        }
+
+        function tickMetronome() {
+            const isAccent = metroBeat === 0;
+            playClick(isAccent);
+            document.querySelectorAll('.metro-dot').forEach((dot, idx) => {
+                dot.classList.remove('active-accent', 'active-beat');
+                if (idx === metroBeat) dot.classList.add(isAccent ? 'active-accent' : 'active-beat');
+            });
+            metroBeat = (metroBeat + 1) % 4;
+        }
+
+        function toggleMetronome() {
+            initAudio();
+            const btn = document.getElementById('metroToggleBtn');
+            const statusText = document.getElementById('metroStatusText');
+            if (metroRunning) {
+                clearInterval(metroInterval);
+                metroRunning = false;
+                statusText.textContent = '메트로놈 OFF';
+                btn.classList.remove('border-amber-500', 'text-amber-400', 'bg-amber-500/10');
+                document.querySelectorAll('.metro-dot').forEach(d => d.classList.remove('active-accent', 'active-beat'));
+            } else {
+                metroBeat = 0;
+                metroRunning = true;
+                statusText.textContent = '메트로놈 ON';
+                btn.classList.add('border-amber-500', 'text-amber-400', 'bg-amber-500/10');
+                tickMetronome();
+                metroInterval = setInterval(tickMetronome, (60 / bpm) * 1000);
+            }
+        }
+
+        function updateBPM(val) {
+            bpm = parseInt(val, 10);
+            document.getElementById('bpmValue').textContent = bpm;
+            if (metroRunning) {
+                clearInterval(metroInterval);
+                metroInterval = setInterval(tickMetronome, (60 / bpm) * 1000);
+            }
+        }
+
+        /* =========================================================
+         * 3. 데이터 및 메타 정보
+         * ========================================================= */
+        const STRINGS = [
+            { num: 4, name: 'E', key: 'Q', openFreq: 41.203, thickness: 6.5 },
+            { num: 3, name: 'A', key: 'W', openFreq: 55.000, thickness: 5.0 },
+            { num: 2, name: 'D', key: 'E', openFreq: 73.416, thickness: 3.6 },
+            { num: 1, name: 'G', key: 'R', openFreq: 97.999, thickness: 2.5 },
+        ];
+
+        const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const STRING_START_NOTE = { 4: 4, 3: 9, 2: 2, 1: 7 };
+        const MAX_FRET = 9;
+        const INLAY_FRETS = [3, 5, 7, 9];
+
+        const FINGER_META = {
+            1: { symbol: '①', name: '검지', bg: 'bg-sky-500', text: 'text-slate-950' },
+            2: { symbol: '②', name: '중지', bg: 'bg-emerald-500', text: 'text-slate-950' },
+            3: { symbol: '③', name: '약지', bg: 'bg-amber-500', text: 'text-slate-950' },
+            4: { symbol: '④', name: '소지', bg: 'bg-rose-500', text: 'text-slate-950' },
+        };
+
+        const TECH_META = {
+            'J': { label: 'J · 검지', bg: 'bg-sky-500', text: 'text-slate-950' },
+            'K': { label: 'K · 중지', bg: 'bg-emerald-500', text: 'text-slate-950' },
+            'L': { label: 'L · 슬랩', bg: 'bg-amber-500', text: 'text-slate-950' },
+            ';': { label: '; · 팝', bg: 'bg-rose-500', text: 'text-slate-950' },
+            'Space': { label: 'Space · 뮤트', bg: 'bg-purple-500', text: 'text-slate-950' },
+        };
+
+        function getFreq(s, f) {
+            return STRINGS.find(item => item.num === s).openFreq * Math.pow(2, f / 12);
+        }
+
+        function getNoteName(s, f) {
+            return NOTE_NAMES[(STRING_START_NOTE[s] + f) % 12];
+        }
+
+        /* =========================================================
+         * 4. 레벨별 패턴 (왼손 운지 + 오른손 텅깅 지정)
+         * ========================================================= */
+        const LEVELS = {
+            free: {
+                badge: '자유 연주',
+                badgeClass: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
+                tip: '지판을 클릭하거나 Q/W/E/R + 1~8 키로 음을 잡고, J/K/L/;/Space로 텅깅하세요!',
+                pattern: []
+            },
+            lv1: {
+                title: 'LEVEL 1. 크로매틱 & J/K 핑거링',
+                badge: 'LEVEL 1 · 초급',
+                badgeClass: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+                tip: '왼손 1-2-3-4 크로매틱 운지와 오른손 J(검지) ↔ K(중지) 얼터네이트 핑거링을 교대로 연습하세요!',
+                next: 'lv2',
+                pattern: [
+                    { s: 4, f: 1, finger: 1, tech: 'J' }, { s: 4, f: 2, finger: 2, tech: 'K' },
+                    { s: 4, f: 3, finger: 3, tech: 'J' }, { s: 4, f: 4, finger: 4, tech: 'K' },
+                    { s: 3, f: 1, finger: 1, tech: 'J' }, { s: 3, f: 2, finger: 2, tech: 'K' },
+                    { s: 3, f: 3, finger: 3, tech: 'J' }, { s: 3, f: 4, finger: 4, tech: 'K' },
+                    { s: 2, f: 1, finger: 1, tech: 'J' }, { s: 2, f: 2, finger: 2, tech: 'K' },
+                    { s: 2, f: 3, finger: 3, tech: 'J' }, { s: 2, f: 4, finger: 4, tech: 'K' },
+                    { s: 1, f: 1, finger: 1, tech: 'J' }, { s: 1, f: 2, finger: 2, tech: 'K' },
+                    { s: 1, f: 3, finger: 3, tech: 'J' }, { s: 1, f: 4, finger: 4, tech: 'K' },
+                ]
+            },
+            lv2: {
+                title: 'LEVEL 2. C 메이저 스케일 텅깅',
+                badge: 'LEVEL 2 · 중급',
+                badgeClass: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+                tip: 'C 메이저 스케일 상행 중 중간에 Space(뮤트 고스트)를 섞어 리듬감을 살려보세요!',
+                next: 'lv3',
+                pattern: [
+                    { s: 3, f: 3, finger: 2, tech: 'J' }, { s: 3, f: 5, finger: 4, tech: 'K' },
+                    { s: 3, f: 5, finger: 4, tech: 'Space' },
+                    { s: 2, f: 2, finger: 1, tech: 'J' }, { s: 2, f: 3, finger: 2, tech: 'K' },
+                    { s: 2, f: 5, finger: 4, tech: 'J' }, { s: 2, f: 5, finger: 4, tech: 'Space' },
+                    { s: 1, f: 2, finger: 1, tech: 'J' }, { s: 1, f: 4, finger: 3, tech: 'K' },
+                    { s: 1, f: 5, finger: 4, tech: 'J' },
+                    // 하행
+                    { s: 1, f: 4, finger: 3, tech: 'K' }, { s: 1, f: 2, finger: 1, tech: 'J' },
+                    { s: 2, f: 5, finger: 4, tech: 'K' }, { s: 2, f: 3, finger: 2, tech: 'J' },
+                    { s: 2, f: 2, finger: 1, tech: 'K' }, { s: 3, f: 3, finger: 2, tech: 'J' },
+                ]
+            },
+            lv3: {
+                title: 'LEVEL 3. 펜타토닉 슬랩/팝 챌린지',
+                badge: 'LEVEL 3 · 고급',
+                badgeClass: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
+                tip: '근음은 L(슬랩 썸), 고음/옥타브는 ;(팝), 리듬 연결은 Space(뮤트)로 연주하는 펑키 그루브입니다!',
+                next: null,
+                pattern: [
+                    { s: 4, f: 5, finger: 1, tech: 'L' }, { s: 4, f: 5, finger: 1, tech: 'Space' },
+                    { s: 2, f: 7, finger: 3, tech: ';' }, { s: 4, f: 5, finger: 1, tech: 'L' },
+                    { s: 4, f: 8, finger: 4, tech: 'L' }, { s: 4, f: 8, finger: 4, tech: 'Space' },
+                    { s: 3, f: 5, finger: 1, tech: 'L' }, { s: 3, f: 7, finger: 3, tech: ';' },
+                    { s: 2, f: 5, finger: 1, tech: 'L' }, { s: 2, f: 7, finger: 3, tech: ';' },
+                    { s: 4, f: 5, finger: 1, tech: 'Space' }, { s: 4, f: 5, finger: 1, tech: 'L' },
+                ]
+            }
+        };
+
+        /* =========================================================
+         * 5. 상태 변수 & UI 빌드
+         * ========================================================= */
+        let showNoteLabels = true;
+        let currentMode = 'free';
+        let selectedString = 4;
+        let selectedFret = 0;
+
+        let currentStepIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let totalAttempts = 0;
+        let correctAttempts = 0;
+        let isDemoPlaying = false;
+        let demoTimeouts = [];
+
+        function buildFretboard() {
+            const numsRow = document.getElementById('fretNumbersRow');
+            const inlayLayer = document.getElementById('inlayLayer');
+            const stringsLayer = document.getElementById('stringsLayer');
+            numsRow.innerHTML = ''; inlayLayer.innerHTML = ''; stringsLayer.innerHTML = '';
+
+            numsRow.innerHTML += `<div>현 (키)</div><div>개방(0)</div>`;
+            for (let f = 1; f <= MAX_FRET; f++) {
+                numsRow.innerHTML += `<div class="${INLAY_FRETS.includes(f) ? 'text-amber-400' : ''}">${f}프렛</div>`;
+            }
+
+            inlayLayer.innerHTML += `<div></div><div></div>`;
+            for (let f = 1; f <= MAX_FRET; f++) {
+                inlayLayer.innerHTML += `<div class="flex items-center justify-center">${INLAY_FRETS.includes(f) ? '<span class="w-4 h-4 rounded-full bg-amber-100/80 shadow-inner"></span>' : ''}</div>`;
+            }
+
+            STRINGS.forEach(s => {
+                const row = document.createElement('div');
+                row.className = 'grid relative h-14 sm:h-16 items-center border-b border-black/20 last:border-b-0';
+                row.style.gridTemplateColumns = '82px 64px repeat(9, 1fr)';
+
+                const stringGraphic = document.createElement('div');
+                stringGraphic.id = `string-line-${s.num}`;
+                stringGraphic.className = 'bass-string absolute left-[82px] right-0 top-1/2 -translate-y-1/2 z-10 rounded-full';
+                stringGraphic.style.height = `${s.thickness}px`;
+                row.appendChild(stringGraphic);
+
+                const labelCell = document.createElement('div');
+                labelCell.className = 'h-full bg-slate-900/95 border-r border-slate-700 flex flex-col items-center justify-center z-20 px-1 cursor-pointer hover:bg-slate-800';
+                labelCell.innerHTML = `<span class="text-xs font-black text-amber-400">${s.name} <span class="text-[10px] px-1 rounded bg-slate-800 text-sky-400 border border-slate-600">${s.key}</span></span><span class="text-[10px] text-slate-400 font-semibold">${s.num}번줄</span>`;
+                labelCell.onclick = () => selectLeftHand(s.num, selectedFret, true);
+                row.appendChild(labelCell);
+
+                for (let f = 0; f <= MAX_FRET; f++) {
+                    const cell = document.createElement('div');
+                    cell.id = `cell-${s.num}-${f}`;
+                    cell.className = 'relative h-full flex items-center justify-center cursor-pointer z-20 group transition-colors hover:bg-white/5';
+
+                    const wire = document.createElement('div');
+                    wire.className = f === 0 ? 'fret-nut absolute right-0 top-0 bottom-0 w-2 z-10' : 'fret-wire absolute right-0 top-0 bottom-0 w-1.5 z-10';
+                    cell.appendChild(wire);
+
+                    const dot = document.createElement('div');
+                    dot.id = `dot-${s.num}-${f}`;
+                    dot.className = 'note-dot w-9 h-9 rounded-full flex flex-col items-center justify-center font-black text-xs transition-all duration-150 select-none';
+                    cell.appendChild(dot);
+
+                    cell.addEventListener('click', () => handleFretClick(s.num, f));
+                    row.appendChild(cell);
+                }
+                stringsLayer.appendChild(row);
+            });
+        }
+
+        function toggleNoteLabels() {
+            showNoteLabels = !showNoteLabels;
+            document.getElementById('toggleLabelsBtn').textContent = `음이름: ${showNoteLabels ? 'ON' : 'OFF'}`;
+            refreshFretboardVisuals();
+        }
+
+        function selectLeftHand(s, f, playPreview = false) {
+            selectedString = Math.min(4, Math.max(1, s));
+            selectedFret = Math.min(MAX_FRET, Math.max(0, f));
+            const note = getNoteName(selectedString, selectedFret);
+            document.getElementById('selectedPosText').textContent = `${selectedString}번줄 ${selectedFret}프렛 (${note})`;
+            refreshFretboardVisuals();
+            if (playPreview && currentMode === 'free') {
+                playBassTechnique(getFreq(selectedString, selectedFret), 'J', 0.45);
+                triggerStringVibration(selectedString);
+            }
+        }
+
+        function handleFretClick(s, f) {
+            if (isDemoPlaying) return;
+            selectLeftHand(s, f, false);
+            triggerStringVibration(s);
+
+            if (currentMode === 'free') {
+                playBassTechnique(getFreq(s, f), 'J', 0.9);
+                createHitRing(document.getElementById(`cell-${s}-${f}`));
+                document.getElementById('lastTechText').textContent = 'J · 검지 (마우스)';
+                return;
+            }
+
+            // 게임 모드에서 마우스 클릭은 기본 핑거링(J)으로 텅깅과 동일하게 체크
+            evaluateHit(s, f, 'J', true);
+        }
+
+        /* 오른손 텅깅 실행 (키보드 J/K/L/;/Space 또는 패드 클릭) */
+        function triggerRightHand(tech) {
+            if (isDemoPlaying) return;
+            initAudio();
+
+            // 패드 눌림 애니메이션
+            const pad = document.getElementById(`pad-${tech}`);
+            if (pad) {
+                pad.classList.add('pad-pressed');
+                setTimeout(() => pad.classList.remove('pad-pressed'), 120);
+            }
+
+            // 현재 왼손이 잡고 있는 위치에서 해당 주법 소리 재생
+            const freq = getFreq(selectedString, selectedFret);
+            playBassTechnique(freq, tech, 0.85);
+            triggerStringVibration(selectedString);
+            createHitRing(document.getElementById(`cell-${selectedString}-${selectedFret}`));
+
+            if (currentMode === 'free') {
+                document.getElementById('lastTechText').textContent = TECH_META[tech].label;
+                return;
+            }
+
+            evaluateHit(selectedString, selectedFret, tech, false);
+        }
+
+        function showJudge(text, colorClass) {
+            const container = document.getElementById('judgePopupContainer');
+            const el = document.createElement('div');
+            el.className = `judge-popup absolute left-1/2 text-2xl sm:text-3xl font-black drop-shadow-lg ${colorClass}`;
+            el.textContent = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 650);
+        }
+
+        function evaluateHit(s, f, tech, isMouse) {
+            const pattern = LEVELS[currentMode].pattern;
+            if (currentStepIndex >= pattern.length) return;
+
+            const target = pattern[currentStepIndex];
+            totalAttempts++;
+
+            const posMatch = (s === target.s && f === target.f);
+            const techMatch = isMouse || (tech === target.tech);
+
+            if (posMatch && techMatch) {
+                // PERFECT!
+                correctAttempts++;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                score += 150 * Math.min(combo, 5);
+                showJudge('PERFECT!', 'text-emerald-400');
+                advanceStep();
+            } else if (posMatch && !techMatch) {
+                // 위치는 맞았으나 다른 텅깅 키를 누름 -> GOOD
+                correctAttempts++;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                score += 80 * Math.min(combo, 4);
+                showJudge(`GOOD! (${target.tech} 추천)`, 'text-amber-400');
+                advanceStep();
+            } else {
+                // 오답 MISS
+                playErrorSound();
+                combo = 0;
+                showJudge('MISS', 'text-rose-400');
+                const board = document.getElementById('fretboard');
+                board.classList.remove('shake-wrong');
+                void board.offsetWidth;
+                board.classList.add('shake-wrong');
+            }
+            updateScoreUI();
+        }
+
+        function advanceStep() {
+            const pattern = LEVELS[currentMode].pattern;
+            currentStepIndex++;
+            renderProgressDots();
+
+            if (currentStepIndex >= pattern.length) {
+                refreshFretboardVisuals();
+                highlightTargetPad(null);
+                setTimeout(showClearModal, 420);
+            } else {
+                refreshFretboardVisuals();
+                updateTargetHUD();
+            }
+        }
+
+        /* =========================================================
+         * 6. 키보드 리스너 (왼손 운지 + 오른손 텅깅)
+         * ========================================================= */
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return; // 키 꾹 누름 중복 방지
+            const key = e.key;
+
+            // 스페이스바 스크롤 방지
+            if (e.code === 'Space') {
+                e.preventDefault();
+                triggerRightHand('Space');
+                return;
+            }
+
+            // 오른손 텅깅 키
+            const upper = key.toUpperCase();
+            if (upper === 'J') { triggerRightHand('J'); return; }
+            if (upper === 'K') { triggerRightHand('K'); return; }
+            if (upper === 'L') { triggerRightHand('L'); return; }
+            if (key === ';') { triggerRightHand(';'); return; }
+
+            // 왼손 줄 선택 (Q=4번 E, W=3번 A, E=2번 D, R=1번 G)
+            if (upper === 'Q') { selectLeftHand(4, selectedFret, true); return; }
+            if (upper === 'W') { selectLeftHand(3, selectedFret, true); return; }
+            if (upper === 'E') { selectLeftHand(2, selectedFret, true); return; }
+            if (upper === 'R') { selectLeftHand(1, selectedFret, true); return; }
+
+            // 왼손 프렛 숫자키 0~9
+            if (/^[0-9]$/.test(key)) {
+                selectLeftHand(selectedString, parseInt(key, 10), true);
+                return;
+            }
+
+            // 방향키 이동
+            if (key === 'ArrowUp') { e.preventDefault(); selectLeftHand(selectedString + 1, selectedFret, false); return; }
+            if (key === 'ArrowDown') { e.preventDefault(); selectLeftHand(selectedString - 1, selectedFret, false); return; }
+            if (key === 'ArrowLeft') { e.preventDefault(); selectLeftHand(selectedString, selectedFret - 1, false); return; }
+            if (key === 'ArrowRight') { e.preventDefault(); selectLeftHand(selectedString, selectedFret + 1, false); return; }
+        });
+
+        /* =========================================================
+         * 7. 모드 전환, 시각 업데이트 & 시범 연주
+         * ========================================================= */
+        function stopDemo() {
+            demoTimeouts.forEach(t => clearTimeout(t));
+            demoTimeouts = [];
+            isDemoPlaying = false;
+            const demoBtn = document.getElementById('demoBtn');
+            if (demoBtn) {
+                demoBtn.innerHTML = '<span>▶</span> 시범 듣기';
+                demoBtn.disabled = false;
+                demoBtn.classList.remove('opacity-60');
+            }
+        }
+
+        function selectMode(mode) {
+            stopDemo();
+            currentMode = mode;
+            closeModal();
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = 'mode-btn p-3 rounded-xl border transition text-left bg-slate-800/60 border-slate-700 hover:border-slate-500';
+            });
+            const activeColors = {
+                free: 'border-sky-500/70 ring-2 ring-sky-500/30 bg-slate-800/90',
+                lv1: 'border-emerald-500/70 ring-2 ring-emerald-500/30 bg-slate-800/90',
+                lv2: 'border-amber-500/70 ring-2 ring-amber-500/30 bg-slate-800/90',
+                lv3: 'border-rose-500/70 ring-2 ring-rose-500/30 bg-slate-800/90'
+            };
+            document.getElementById(`mode-${mode}`).className = `mode-btn p-3 rounded-xl border transition text-left ${activeColors[mode]}`;
+
+            const lvl = LEVELS[mode];
+            const badge = document.getElementById('hudLevelBadge');
+            badge.textContent = lvl.badge;
+            badge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${lvl.badgeClass}`;
+            document.getElementById('hudTipText').textContent = lvl.tip;
+
+            const isGame = mode !== 'free';
+            document.getElementById('gameTargetBar').classList.toggle('hidden', !isGame);
+            document.getElementById('scoreBoard').classList.toggle('hidden', !isGame);
+            document.getElementById('gameActionBtns').classList.toggle('hidden', !isGame);
+            document.getElementById('progressBarWrap').classList.toggle('hidden', !isGame);
+            document.getElementById('freePlayBar').classList.toggle('hidden', isGame);
+
+            if (isGame) {
+                restartCurrentLevel();
+            } else {
+                highlightTargetPad(null);
+                refreshFretboardVisuals();
+            }
+        }
+
+        function restartCurrentLevel() {
+            stopDemo();
+            currentStepIndex = 0;
+            score = 0; combo = 0; maxCombo = 0; totalAttempts = 0; correctAttempts = 0;
+            updateScoreUI();
+            renderProgressDots();
+            refreshFretboardVisuals();
+            updateTargetHUD();
+        }
+
+        function updateScoreUI() {
+            document.getElementById('scoreVal').textContent = score.toLocaleString();
+            document.getElementById('comboVal').textContent = combo;
+            const acc = totalAttempts === 0 ? 100 : Math.round((correctAttempts / totalAttempts) * 100);
+            document.getElementById('accVal').textContent = `${acc}%`;
+        }
+
+        function highlightTargetPad(tech) {
+            document.querySelectorAll('.pluck-pad').forEach(p => p.classList.remove('target-pad'));
+            if (tech) {
+                const pad = document.getElementById(`pad-${tech}`);
+                if (pad) pad.classList.add('target-pad');
+            }
+        }
+
+        function renderProgressDots() {
+            const pattern = LEVELS[currentMode].pattern;
+            const container = document.getElementById('progressDots');
+            container.innerHTML = '';
+
+            pattern.forEach((step, idx) => {
+                const dot = document.createElement('div');
+                const note = getNoteName(step.s, step.f);
+                dot.innerHTML = `<span class="leading-none">${note}</span><span class="text-[8px] opacity-80 leading-none">${step.tech === 'Space' ? 'SP' : step.tech}</span>`;
+                dot.className = 'w-8 h-8 rounded-lg text-[10px] font-black flex flex-col items-center justify-center transition-all border ';
+                if (idx < currentStepIndex) dot.className += 'bg-emerald-500/30 border-emerald-500 text-emerald-300';
+                else if (idx === currentStepIndex) dot.className += 'bg-amber-500 border-amber-300 text-slate-950 scale-110 shadow-lg shadow-amber-500/30';
+                else dot.className += 'bg-slate-900 border-slate-700 text-slate-500';
+                container.appendChild(dot);
+            });
+            document.getElementById('progressCount').textContent = `${currentStepIndex} / ${pattern.length}`;
+        }
+
+        function updateTargetHUD() {
+            const pattern = LEVELS[currentMode].pattern;
+            if (!pattern.length || currentStepIndex >= pattern.length) return;
+            const target = pattern[currentStepIndex];
+            const note = getNoteName(target.s, target.f);
+            const fMeta = FINGER_META[target.finger];
+            const tMeta = TECH_META[target.tech];
+
+            document.getElementById('targetNoteText').textContent = `${target.s}번줄 ${target.f}프렛 (${note})`;
+            const fBadge = document.getElementById('targetFingerBadge');
+            fBadge.textContent = `${fMeta.symbol} ${fMeta.name}`;
+            fBadge.className = `px-2 py-0.5 rounded-full text-xs font-black ${fMeta.bg} ${fMeta.text}`;
+
+            const tBadge = document.getElementById('targetTechBadge');
+            tBadge.textContent = tMeta.label;
+            tBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-black ${tMeta.bg} ${tMeta.text}`;
+
+            highlightTargetPad(target.tech);
+        }
+
+        function refreshFretboardVisuals() {
+            const pattern = LEVELS[currentMode].pattern;
+            const target = (currentMode !== 'free' && currentStepIndex < pattern.length) ? pattern[currentStepIndex] : null;
+
+            STRINGS.forEach(s => {
+                for (let f = 0; f <= MAX_FRET; f++) {
+                    const dot = document.getElementById(`dot-${s.num}-${f}`);
+                    const noteName = getNoteName(s.num, f);
+                    const isSelected = (s.num === selectedString && f === selectedFret);
+                    dot.className = 'note-dot w-9 h-9 rounded-full flex flex-col items-center justify-center font-black text-xs transition-all duration-150 select-none';
+
+                    if (target && target.s === s.num && target.f === f) {
+                        const fMeta = FINGER_META[target.finger];
+                        dot.classList.add(fMeta.bg, fMeta.text, 'border-2', 'border-white', 'target-note');
+                        dot.innerHTML = `<span class="text-sm leading-none">${fMeta.symbol}</span><span class="text-[9px] leading-none font-bold">${noteName}</span>`;
+                    } else if (isSelected) {
+                        dot.classList.add('bg-sky-500/80', 'text-slate-950', 'border-2', 'border-white', 'shadow-lg');
+                        dot.innerHTML = `<span>${noteName}</span>`;
+                    } else if (currentMode === 'free' && showNoteLabels) {
+                        dot.classList.add('bg-slate-950/60', 'text-slate-200', 'border', 'border-slate-500/40');
+                        dot.innerHTML = `<span class="opacity-90">${noteName}</span>`;
+                    } else {
+                        dot.classList.add('bg-slate-950/35', 'text-slate-400/60', 'border', 'border-transparent');
+                        dot.innerHTML = `<span>${noteName}</span>`;
+                    }
+                }
+            });
+        }
+
+        function triggerStringVibration(stringNum) {
+            const line = document.getElementById(`string-line-${stringNum}`);
+            if (!line) return;
+            line.classList.remove('vibrating');
+            void line.offsetWidth;
+            line.classList.add('vibrating');
+        }
+
+        function createHitRing(cellEl) {
+            if (!cellEl) return;
+            const ring = document.createElement('div');
+            ring.className = 'hit-ring w-10 h-10';
+            cellEl.appendChild(ring);
+            setTimeout(() => ring.remove(), 450);
+        }
+
+        function playDemo() {
+            const pattern = LEVELS[currentMode].pattern;
+            if (!pattern.length || isDemoPlaying) return;
+            initAudio();
+            isDemoPlaying = true;
+            const demoBtn = document.getElementById('demoBtn');
+            demoBtn.innerHTML = '<span>🔊</span> 연주 중...';
+            demoBtn.disabled = true;
+            demoBtn.classList.add('opacity-60');
+
+            const intervalMs = (60 / bpm) * 1000;
+            pattern.forEach((step, idx) => {
+                const t = setTimeout(() => {
+                    playBassTechnique(getFreq(step.s, step.f), step.tech, Math.min(intervalMs / 1000, 0.8));
+                    triggerStringVibration(step.s);
+                    const pad = document.getElementById(`pad-${step.tech}`);
+                    if (pad) { pad.classList.add('pad-pressed'); setTimeout(() => pad.classList.remove('pad-pressed'), 120); }
+                    createHitRing(document.getElementById(`cell-${step.s}-${step.f}`));
+
+                    currentStepIndex = idx;
+                    renderProgressDots();
+                    refreshFretboardVisuals();
+                    updateTargetHUD();
+
+                    if (idx === pattern.length - 1) {
+                        demoTimeouts.push(setTimeout(() => {
+                            stopDemo();
+                            currentStepIndex = 0;
+                            renderProgressDots();
+                            refreshFretboardVisuals();
+                            updateTargetHUD();
+                        }, intervalMs));
+                    }
+                }, idx * intervalMs);
+                demoTimeouts.push(t);
+            });
+        }
+
+        function showClearModal() {
+            playClearFanfare();
+            const acc = totalAttempts === 0 ? 100 : Math.round((correctAttempts / totalAttempts) * 100);
+            document.getElementById('modalTitle').textContent = `${LEVELS[currentMode].title} 클리어!`;
+            document.getElementById('modalStars').textContent = acc >= 90 ? '⭐ ⭐ ⭐' : (acc >= 70 ? '⭐ ⭐' : '⭐');
+            document.getElementById('modalScore').textContent = score.toLocaleString();
+            document.getElementById('modalAcc').textContent = `${acc}%`;
+            document.getElementById('modalMaxCombo').textContent = maxCombo;
+            document.getElementById('nextLevelBtn').classList.toggle('hidden', !LEVELS[currentMode].next);
+            const modal = document.getElementById('clearModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('clearModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeModalAndRestart() { closeModal(); restartCurrentLevel(); }
+        function goNextLevel() {
+            const next = LEVELS[currentMode].next;
+            if (next) { closeModal(); selectMode(next); }
+        }
+
+        window.onload = function() {
+            buildFretboard();
+            selectMode('free');
+            selectLeftHand(4, 0, false);
+        };
+    </script>
+</body>
+</html>
